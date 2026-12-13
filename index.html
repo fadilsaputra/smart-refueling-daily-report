@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Refueling | Daily Report</title>
+<style>
+:root{--green:#145c46;--green2:#198568;--ink:#17231f;--muted:#718078;--line:#e4ebe7;--bg:#f5f8f6;--white:#fff;--red:#b42318}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,Segoe UI,Arial,sans-serif}
+button,input,textarea{font:inherit}
+.app{min-height:100vh;display:grid;grid-template-columns:250px 1fr}
+.sidebar{background:#103f32;color:#fff;padding:26px 18px;display:flex;flex-direction:column;gap:28px}
+.brand{display:flex;align-items:center;gap:11px;padding:0 8px}
+.brand-mark{width:40px;height:40px;border-radius:12px;background:#e7f4ee;color:var(--green);display:grid;place-items:center;font-weight:800;font-size:20px}
+.brand strong{display:block;font-size:14px;letter-spacing:.5px}
+.brand small{display:block;color:#b9d5ca;font-size:10px;letter-spacing:1.3px;margin-top:4px}
+.nav-label{font-size:10px;color:#9bbcaf;text-transform:uppercase;letter-spacing:1.4px;padding:0 10px;margin-bottom:8px}
+.nav button{width:100%;border:0;background:transparent;color:#d4e5dd;text-align:left;padding:12px 13px;border-radius:9px;cursor:pointer;margin:3px 0;font-size:13px}
+.nav button.active,.nav button:hover{background:#24634f;color:white}
+.nav button span{display:inline-block;width:25px}
+.side-note{margin-top:auto;border:1px solid #39725f;border-radius:12px;padding:13px;color:#d4e5dd;font-size:11px;line-height:1.6}
+.main{min-width:0}
+.topbar{height:74px;background:white;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 34px}
+.topbar small{color:var(--muted)}
+.profile{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:650}
+.avatar{width:34px;height:34px;border-radius:50%;background:#e1f0e8;color:var(--green);display:grid;place-items:center}
+.content{max-width:1250px;margin:0 auto;padding:34px}
+.page-head{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin-bottom:25px}
+h1{font-size:25px;margin:0 0 7px;letter-spacing:-.5px}
+.subtitle{font-size:13px;color:var(--muted);margin:0}
+.btn{border:0;border-radius:9px;padding:11px 16px;font-size:12px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.btn-primary{background:var(--green);color:white}
+.btn-primary:hover{background:#0d4937}
+.btn-light{background:white;border:1px solid var(--line);color:#33443c}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:22px}
+.stat,.panel{background:white;border:1px solid var(--line);border-radius:13px}
+.stat{padding:19px 20px;display:flex;justify-content:space-between;align-items:center}
+.stat-label{font-size:11px;color:var(--muted);margin-bottom:9px}
+.stat-value{font-size:27px;font-weight:750;letter-spacing:-1px}
+.stat-icon{width:42px;height:42px;border-radius:11px;background:#eaf4ef;color:var(--green);display:grid;place-items:center;font-size:19px}
+.panel{padding:22px;margin-bottom:20px}
+.panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}
+.panel h2{font-size:15px;margin:0}
+.panel-sub{font-size:11px;color:var(--muted);margin-top:5px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.field{display:flex;flex-direction:column;gap:7px}
+.field.full{grid-column:1/-1}
+label{font-size:12px;font-weight:650;color:#34453d}
+input[type=text],input[type=date],input[type=search],textarea{width:100%;border:1px solid #dce5df;border-radius:8px;padding:11px 12px;background:#fff;color:var(--ink);font-size:12px;outline:none}
+textarea{min-height:82px;resize:vertical;line-height:1.5}
+input:focus,textarea:focus{border-color:#5caa8b;box-shadow:0 0 0 3px #e6f3ec}
+.hint{font-size:10px;color:var(--muted)}
+.upload{border:1.5px dashed #b9cec2;border-radius:10px;padding:20px;text-align:center;background:#fbfdfb;cursor:pointer}
+.upload:hover{border-color:var(--green2);background:#f5fbf7}
+.upload-icon{font-size:24px;color:var(--green);margin-bottom:7px}
+.upload strong{font-size:12px;display:block}
+.upload small{font-size:10px;color:var(--muted);display:block;margin-top:5px}
+#photoInput{display:none}
+.preview-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:10px;margin-top:12px}
+.preview{position:relative;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:#f7faf8}
+.preview img{width:100%;height:90px;object-fit:cover;display:block}
+.preview button{position:absolute;right:5px;top:5px;width:23px;height:23px;border:0;border-radius:50%;background:#fff;color:var(--red);cursor:pointer;font-weight:bold}
+.preview div{padding:6px;font-size:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.form-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:18px}
+.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.search{max-width:260px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:700px}
+th{text-align:left;font-size:10px;color:#738178;text-transform:uppercase;letter-spacing:.6px;background:#f8faf9;padding:12px;border-bottom:1px solid var(--line)}
+td{font-size:11px;padding:13px 12px;border-bottom:1px solid #edf1ee;vertical-align:top;line-height:1.5}
+td strong{font-size:11px}
+.empty{text-align:center;padding:38px;color:var(--muted);font-size:12px}
+.status{font-size:10px;color:var(--green);background:#eaf5ef;padding:5px 8px;border-radius:20px}
+.toast{position:fixed;right:22px;bottom:22px;background:#173f32;color:#fff;padding:13px 17px;border-radius:10px;font-size:12px;box-shadow:0 8px 28px #122b2025;display:none;z-index:5;max-width:360px}
+.toast.error{background:#9d2923}
+.loading{opacity:.65;pointer-events:none}
+.hidden{display:none!important}
+@media(max-width:850px){.app{grid-template-columns:1fr}.sidebar{padding:14px 16px;gap:12px}.brand{padding:0}.nav{display:flex;gap:5px;overflow:auto}.nav-label,.side-note{display:none}.nav button{white-space:nowrap;width:auto;margin:0;padding:9px 12px}.topbar{height:60px;padding:0 18px}.content{padding:22px 16px}.stats{grid-template-columns:1fr 1fr}.stats .stat:last-child{grid-column:1/-1}}
+@media(max-width:560px){.page-head{flex-direction:column}.stats{gap:9px}.stat{padding:14px}.stat-value{font-size:23px}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.panel{padding:16px}.toolbar{width:100%}.search{max-width:none;flex:1}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand"><div class="brand-mark">SR</div><div><strong>SMART REFUELING</strong><small>DAILY REPORT SYSTEM</small></div></div>
+    <div>
+      <div class="nav-label">Workspace</div>
+      <nav class="nav">
+        <button class="active" data-target="dashboard"><span>▦</span>Dashboard</button>
+        <button data-target="reportForm"><span>＋</span>New Report</button>
+        <button data-target="history"><span>☷</span>Report History</button>
+      </nav>
+    </div>
+    <div class="side-note">IT Infrastructure Maintenance & Support<br>Smart Refueling Daily Report</div>
+  </aside>
+  <main class="main">
+    <header class="topbar">
+      <small>Workspace / <strong id="crumb">Dashboard</strong></small>
+      <div class="profile"><div class="avatar">IT</div><span>IT Infrastructure</span></div>
+    </header>
+    <div class="content">
+      <section class="page-head" id="dashboard">
+        <div><h1>Daily Report Dashboard</h1><p class="subtitle">Manage and document your daily maintenance activities.</p></div>
+        <button class="btn btn-primary" onclick="showSection('reportForm')">＋ Add Daily Report</button>
+      </section>
+      <section class="stats">
+        <div class="stat"><div><div class="stat-label">Total Reports</div><div class="stat-value" id="totalReports">0</div></div><div class="stat-icon">▤</div></div>
+        <div class="stat"><div><div class="stat-label">This Month</div><div class="stat-value" id="monthReports">0</div></div><div class="stat-icon">▦</div></div>
+        <div class="stat"><div><div class="stat-label">Photo Evidence</div><div class="stat-value" id="totalPhotos">0</div></div><div class="stat-icon">▧</div></div>
+      </section>
+
+      <section class="panel" id="reportForm">
+        <div class="panel-head"><div><h2>New Daily Report</h2><div class="panel-sub">Enter problem details and attach photo evidence.</div></div><span class="status">REPORT FORM</span></div>
+        <form id="dailyForm">
+          <div class="form-grid">
+            <div class="field full"><label for="problem">Problem *</label><input id="problem" type="text" placeholder="e.g. Printer Connection Issue" required maxlength="250"></div>
+            <div class="field full"><label for="identification">Identification *</label><textarea id="identification" placeholder="Describe the result of problem identification..." required></textarea></div>
+            <div class="field full"><label for="correctiveAction">Corrective Action *</label><textarea id="correctiveAction" placeholder="Describe the corrective action performed..." required></textarea></div>
+            <div class="field"><label for="reportDate">Date *</label><input id="reportDate" type="date" required></div>
+            <div class="field"><label>Photo Evidence</label><div class="hint">Optional · Maximum 10 photos, 8 MB each</div></div>
+            <div class="field full">
+              <label class="upload" for="photoInput"><div class="upload-icon">＋</div><strong>Click to upload photo evidence</strong><small>JPG, PNG, or WEBP · You can select multiple photos</small></label>
+              <input id="photoInput" type="file" accept="image/jpeg,image/png,image/webp" multiple>
+              <div class="preview-grid" id="previewGrid"></div>
+            </div>
+          </div>
+          <div class="form-actions"><button type="reset" class="btn btn-light" id="resetBtn">Clear Form</button><button type="submit" class="btn btn-primary" id="saveBtn">Save Daily Report</button></div>
+        </form>
+      </section>
+
+      <section class="panel" id="history">
+        <div class="panel-head"><div><h2>Report History</h2><div class="panel-sub">Previously submitted maintenance reports.</div></div><div class="toolbar"><input class="search" id="searchInput" type="search" placeholder="Search reports..."><button class="btn btn-light" id="refreshBtn">↻ Refresh</button></div></div>
+        <div class="table-wrap"><table><thead><tr><th>No.</th><th>Problem</th><th>Identification</th><th>Corrective Action</th><th>Date</th><th>Evidence</th></tr></thead><tbody id="reportRows"><tr><td colspan="6" class="empty">Loading reports...</td></tr></tbody></table></div>
+      </section>
+      <p class="hint" style="text-align:center;margin:25px 0">Smart Refueling Daily Report · IT Infrastructure</p>
+    </div>
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+/*
+  IMPORTANT:
+  Paste your deployed Google Apps Script Web App URL ending in /exec below.
+*/
+const API_URL = "https://script.google.com/macros/s/AKfycbxVlOiwb1u5BqXvyjR2WXgkQD-Jdi_vzxZnj-0pDHCDaxZ3ANsKANswERbUQGi7yGeF/exec";
+
+let reports = [];
+let evidence = [];
+let selectedPhotos = [];
+
+const $ = id => document.getElementById(id);
+const today = new Date();
+$("reportDate").value = new Date(today.getTime()-today.getTimezoneOffset()*60000).toISOString().slice(0,10);
+
+function showToast(message, isError=false){
+  const el=$("toast"); el.textContent=message; el.className="toast"+(isError?" error":""); el.style.display="block";
+  clearTimeout(showToast.timer); showToast.timer=setTimeout(()=>el.style.display="none",4500);
+}
+function showSection(id){
+  $(id).scrollIntoView({behavior:"smooth",block:"start"});
+  document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.target===id));
+  $("crumb").textContent=id==="reportForm"?"New Report":id==="history"?"Report History":"Dashboard";
+}
+document.querySelectorAll(".nav button").forEach(b=>b.addEventListener("click",()=>showSection(b.dataset.target)));
+
+function jsonp(url){
+  return new Promise((resolve,reject)=>{
+    const callback="srCallback_"+Date.now()+"_"+Math.floor(Math.random()*10000);
+    const script=document.createElement("script");
+    const timeout=setTimeout(()=>{cleanup();reject(new Error("Request timed out. Check Web App URL and deployment access."));},15000);
+    function cleanup(){clearTimeout(timeout);delete window[callback];script.remove();}
+    window[callback]=data=>{cleanup();resolve(data);};
+    script.onerror=()=>{cleanup();reject(new Error("Could not connect to Apps Script."));};
+    script.src=url+(url.includes("?")?"&":"?")+"callback="+callback+"&_="+Date.now();
+    document.body.appendChild(script);
+  });
+}
+async function loadReports(){
+  if(!API_URL.startsWith("https://script.google.com/")) {
+    $("reportRows").innerHTML='<tr><td colspan="6" class="empty">Add your Apps Script Web App URL in API_URL to connect the database.</td></tr>';
+    return;
+  }
+  $("reportRows").innerHTML='<tr><td colspan="6" class="empty">Loading reports...</td></tr>';
+  try{
+    const data=await jsonp(API_URL+"?action=listReports");
+    if(data.status!=="success") throw new Error(data.message||"Failed to load reports");
+    reports=data.reports||[]; evidence=data.evidence||[];
+    renderReports();
+  }catch(err){
+    $("reportRows").innerHTML='<tr><td colspan="6" class="empty">Unable to load reports. '+escapeHtml(err.message)+'</td></tr>';
+    showToast(err.message,true);
+  }
+}
+function renderReports(){
+  const query=$("searchInput").value.trim().toLowerCase();
+  const filtered=reports.filter(r=>[r.problem,r.identification,r.correctiveAction,r.date].join(" ").toLowerCase().includes(query));
+  $("totalReports").textContent=reports.length;
+  const month=today.getMonth(),year=today.getFullYear();
+  $("monthReports").textContent=reports.filter(r=>{const d=new Date(r.date);return d.getMonth()===month&&d.getFullYear()===year;}).length;
+  $("totalPhotos").textContent=evidence.length;
+  if(!filtered.length){$("reportRows").innerHTML='<tr><td colspan="6" class="empty">No reports found.</td></tr>';return;}
+  $("reportRows").innerHTML=filtered.map((r,i)=>{
+    const count=evidence.filter(e=>e.reportId===r.reportId).length;
+    return `<tr><td>${i+1}</td><td><strong>${escapeHtml(r.problem||"")}</strong></td><td>${escapeHtml(r.identification||"")}</td><td>${escapeHtml(r.correctiveAction||"")}</td><td>${escapeHtml(formatDate(r.date))}</td><td>${count?count+" photo(s)":"—"}</td></tr>`;
+  }).join("");
+}
+function formatDate(value){
+  if(!value)return "—";
+  const d=new Date(value);
+  if(Number.isNaN(d.getTime()))return String(value);
+  return d.toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"});
+}
+function escapeHtml(value){
+  return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+$("searchInput").addEventListener("input",renderReports);
+$("refreshBtn").addEventListener("click",loadReports);
+
+$("photoInput").addEventListener("change",async e=>{
+  const incoming=Array.from(e.target.files||[]);
+  for(const file of incoming){
+    if(selectedPhotos.length>=10){showToast("Maximum 10 photos per report.",true);break;}
+    if(!["image/jpeg","image/png","image/webp"].includes(file.type)){showToast("Only JPG, PNG, and WEBP images are supported.",true);continue;}
+    if(file.size>8*1024*1024){showToast(file.name+" exceeds the 8 MB limit.",true);continue;}
+    selectedPhotos.push(file);
+  }
+  e.target.value="";
+  renderPreviews();
+});
+function renderPreviews(){
+  $("previewGrid").innerHTML=selectedPhotos.map((file,i)=>{
+    const url=URL.createObjectURL(file);
+    return `<div class="preview"><img src="${url}" alt="Evidence preview"><button type="button" aria-label="Remove photo" onclick="removePhoto(${i})">×</button><div>${escapeHtml(file.name)}</div></div>`;
+  }).join("");
+}
+function removePhoto(index){selectedPhotos.splice(index,1);renderPreviews();}
+function fileToDataUrl(file){
+  return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve({name:file.name,data:reader.result});reader.onerror=()=>reject(new Error("Could not read "+file.name));reader.readAsDataURL(file);});
+}
+$("dailyForm").addEventListener("reset",()=>{
+  setTimeout(()=>{selectedPhotos=[];renderPreviews();$("reportDate").value=new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);},0);
+});
+$("dailyForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  if(!API_URL.startsWith("https://script.google.com/")){showToast("Please configure the Apps Script Web App URL first.",true);return;}
+  const button=$("saveBtn");
+  button.disabled=true;button.textContent="Saving...";
+  try{
+    const photos=await Promise.all(selectedPhotos.map(fileToDataUrl));
+    const payload={
+      action:"saveReport",
+      problem:$("problem").value.trim(),
+      identification:$("identification").value.trim(),
+      correctiveAction:$("correctiveAction").value.trim(),
+      date:$("reportDate").value,
+      photos
+    };
+    // Apps Script accepts text/plain POST. no-cors prevents browser preflight;
+    // the saved record is confirmed by refreshing the JSONP report list.
+    await fetch(API_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload)});
+    showToast("Submission sent. Checking the database...");
+    await new Promise(resolve=>setTimeout(resolve,2500));
+    await loadReports();
+    $("dailyForm").reset();
+    showSection("history");
+  }catch(err){
+    showToast("Could not submit report: "+err.message,true);
+  }finally{
+    button.disabled=false;button.textContent="Save Daily Report";
+  }
+});
+
+loadReports();
+</script>
+</body>
+</html>
